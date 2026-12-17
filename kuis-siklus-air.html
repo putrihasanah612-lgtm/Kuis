@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Siklus Air - Kelas 4 MI</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--langit:#bfe8ff;--kartu:#fff;--tinta:#12355b;--biru:#1479d1;--kuning:#ffd23f;--benar:#c9f2c7;--salah:#ffd6d6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--langit:#0d2440;--kartu:#17375c;--tinta:#eef7ff;--biru:#3da5f4;--kuning:#e0b72c;--benar:#1f5c3a;--salah:#7a2e38}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--langit);color:var(--tinta);font-family:'Baloo 2','Comic Sans MS',sans-serif;font-size:18px;padding:16px}
+main{max-width:520px;margin:auto}
+h1{text-align:center;margin:4px 0 8px;font-size:1.8rem;line-height:1.2}
+.kartu{background:var(--kartu);border:4px solid var(--biru);border-radius:24px;padding:18px;text-align:center}
+.tetes{display:flex;justify-content:space-between;margin:10px 4px 16px}
+.tetes i{width:18px;height:18px;border:3px solid var(--biru);border-radius:0 50% 50% 50%;transform:rotate(45deg);background:var(--kartu)}
+.tetes i.b{background:var(--biru)}
+.tetes i.s{background:#ff7b7b}
+h2{font-size:1.3rem;line-height:1.35;margin:6px 0 14px}
+button{display:block;width:100%;min-height:58px;margin:10px 0;padding:10px 16px;font:700 1.1rem 'Baloo 2','Comic Sans MS',sans-serif;color:var(--tinta);background:var(--kartu);border:3px solid var(--biru);border-bottom-width:7px;border-radius:18px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--kuning);outline-offset:2px}
+button.utama{background:var(--kuning)}
+button:disabled{cursor:default}
+button.benar{background:var(--benar);border-color:#2e9e4f}
+button.salah{background:var(--salah);border-color:#d64550}
+input{width:100%;font:inherit;padding:12px;border-radius:14px;border:3px solid var(--biru);text-align:center;background:var(--kartu);color:var(--tinta)}
+.umpan{border-radius:16px;padding:12px;margin-top:12px}
+.besar{font-size:3.5rem;margin:0;line-height:1.3}
+</style>
+</head>
+<body>
+<main>
+<h1>💧 Petualangan Siklus Air</h1>
+<div id="layar" aria-live="polite"></div>
+</main>
+<script>
+// Format: [pertanyaan, [jawaban benar, pengecoh, pengecoh, pengecoh], penjelasan]
+const soal = [
+["☀️ Sumber panas utama yang membuat air menguap adalah …",["Matahari","Bulan","Bintang di malam hari","Lampu"],"Panas matahari menguapkan air laut, sungai, dan danau."],
+["Perubahan air menjadi uap air disebut …",["Evaporasi (penguapan)","Kondensasi","Presipitasi","Infiltrasi"],"Evaporasi mengubah air (cair) menjadi uap air (gas)."],
+["🌿 Penguapan air dari daun tumbuhan disebut …",["Transpirasi","Fotosintesis","Kondensasi","Infiltrasi"],"Tumbuhan melepaskan uap air lewat daunnya. Itulah transpirasi."],
+["☁️ Uap air berubah menjadi titik-titik air di langit. Peristiwa ini disebut …",["Kondensasi (pengembunan)","Evaporasi","Peresapan","Pembekuan"],"Di tempat tinggi udaranya dingin, sehingga uap air mengembun."],
+["Kumpulan titik-titik air atau kristal es di langit membentuk …",["Awan","Pelangi","Asap","Angin"],"Titik air dan kristal es yang sangat kecil berkumpul menjadi awan."],
+["🌧️ Turunnya air dari awan ke bumi disebut …",["Presipitasi","Evaporasi","Transpirasi","Kondensasi"],"Presipitasi bisa berupa hujan, salju, atau hujan es."],
+["Meresapnya air hujan ke dalam tanah disebut …",["Infiltrasi","Evaporasi","Kondensasi","Presipitasi"],"Air yang meresap menjadi cadangan air tanah."],
+["🌳 Cara terbaik agar air hujan banyak meresap ke tanah adalah …",["Menanam pohon","Menebang hutan","Menyemen seluruh halaman","Membuang sampah ke selokan"],"Akar pohon membantu air meresap dan mencegah banjir."],
+["Urutan siklus air yang benar adalah …",["Penguapan → pengembunan → hujan","Hujan → pengembunan → penguapan","Pengembunan → penguapan → hujan","Penguapan → hujan → pengembunan"],"Air menguap, mengembun menjadi awan, lalu turun sebagai hujan."],
+["🤲 Cara kita mensyukuri nikmat air dari Allah adalah …",["Menutup keran setelah berwudu","Membiarkan keran terus menyala","Bermain-main dengan air bersih","Membuang sampah ke sungai"],"Hemat air adalah wujud syukur. Islam melarang kita boros, juga saat berwudu."]
+];
+const layar = document.getElementById('layar');
+let urut, no, skor, hasil, nama = '';
+const acak = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function tombol(teks, aksi, induk, kelas = '') {
+  const b = document.createElement('button');
+  b.textContent = teks; b.className = kelas; b.onclick = aksi;
+  induk.appendChild(b); return b;
+}
+function awal() {
+  layar.innerHTML = `<div class="kartu"><p class="besar">🌦️</p><h2>Bismillah, ayo jelajahi perjalanan air!</h2><p>Ada 10 soal. Setiap jawaban benar bernilai 10.</p><label for="nama">Nama kamu</label><input id="nama" maxlength="30" autocomplete="off"></div>`;
+  const input = document.getElementById('nama');
+  input.value = nama;
+  tombol('Mulai kuis', () => { nama = input.value.trim() || 'Anak Hebat'; mulai(); }, layar.firstChild, 'utama');
+}
+function mulai() { urut = acak(soal); no = 0; skor = 0; hasil = []; tampil(); }
+const tetes = () => '<div class="tetes">' + urut.map((_, i) => `<i class="${hasil[i] === true ? 'b' : hasil[i] === false ? 's' : ''}"></i>`).join('') + '</div>';
+
+function tampil() {
+  const [tanya, opsi, jelas] = urut[no];
+  layar.innerHTML = `${tetes()}<div class="kartu"><div>Soal ${no + 1} dari ${urut.length} · Nilai ${skor}</div><h2>${tanya}</h2><div id="opsi"></div><div id="info"></div></div>`;
+  const wadah = document.getElementById('opsi');
+  acak(opsi).forEach(o => tombol(o, e => jawab(e.currentTarget, o === opsi[0], opsi[0], jelas), wadah));
+  scrollTo(0, 0);
+}
+function jawab(btn, betul, kunci, jelas) {
+  document.querySelectorAll('#opsi button').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === kunci) { b.className = 'benar'; b.textContent = '✅ ' + kunci; }
+  });
+  if (!betul) { btn.className = 'salah'; btn.textContent = '❌ ' + btn.textContent; }
+  else skor += 10;
+  hasil[no] = betul;
+  document.querySelector('.tetes').outerHTML = tetes();
+  const info = document.getElementById('info');
+  info.innerHTML = `<div class="umpan" style="background:var(--${betul ? 'benar' : 'salah'})"><b>${betul ? '🎉 Masyaallah, benar!' : '💪 Belum tepat, tetap semangat!'}</b><br>${jelas}</div>`;
+  const lanjut = tombol(no < urut.length - 1 ? 'Soal berikutnya' : 'Lihat nilaiku', () => { no++; no < urut.length ? tampil() : selesai(); }, info, 'utama');
+  lanjut.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+function selesai() {
+  const [ikon, pesan] = skor >= 80 ? ['🏆', 'Luar biasa! Kamu ahli siklus air.'] : skor >= 60 ? ['🌟', 'Bagus! Sedikit lagi jadi ahli.'] : ['🌱', 'Ayo belajar lagi, kamu pasti bisa!'];
+  layar.innerHTML = `${tetes()}<div class="kartu"><p class="besar">${ikon}</p><h2 id="sapa"></h2><p class="besar">${skor}</p><p>Benar ${skor / 10} dari ${urut.length} soal</p><p>${pesan}<br>Alhamdulillah!</p></div>`;
+  document.getElementById('sapa').textContent = 'Nilai ' + nama;
+  tombol('Main lagi', mulai, layar.lastChild, 'utama');
+  tombol('Ganti pemain', () => { nama = ''; awal(); }, layar.lastChild);
+}
+awal();
+</script>
+</body>
+</html>
